@@ -102,6 +102,9 @@ autocmd VimLeave * let &titleold = $USER . "@" . hostname() | setlocal title
 
 " Add a modeline at the beginning of a file. Call with `<leader>ml`
 "
+" If the filetype is Markdown, the modeline is instead appended to the end of
+" the file with three blank lines before it.
+"
 " By default, it formats the modeline as a line comment so it gets ignored by
 " anything that isn't Vim. You can override the commentstring by setting
 " b:ml_commentstring to something else.
@@ -110,7 +113,11 @@ function! AddModeline()
     " Prefer b:ml_commentstring if it is set, otherwise use commentstring
     let l:commentstring = get(b:, 'ml_commentstring', &commentstring)
     let l:modeline = printf(l:commentstring, printf("vi: set ts=%d sw=%d %set %sft=%s:", &ts, &sw, &et ? '' : 'no', &wrap ? 'wrap ' : '', &ft))
-    call append(0, l:modeline)
+    if &filetype == 'markdown'
+        call append(line('$'), ['', '', '', l:modeline])
+    else
+        call append(0, l:modeline)
+    endif
 endfunction
 
 
